@@ -4,7 +4,7 @@
    activate, and serves the document network-first so a new build is what loads on the first open
    after a deploy. Everything else is network with a cache fallback; only the small install assets
    are precached, so a 20 MB page and 20 MB of models are not duplicated into storage. */
-const VERSION = 'kart-v7';
+const VERSION = 'kart-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
