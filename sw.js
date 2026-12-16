@@ -1,12 +1,12 @@
 /* kart service worker - version 2.
-   The previous worker kept one cache name (kart-v17) across deploys, which is how a phone went on
+   The previous worker kept one cache name (kart-v18) across deploys, which is how a phone went on
    serving pre-update files. This one names its cache by version, drops every other cache on
    activate, and serves the document network-first so a new build is what loads on the first open
    after a deploy. Everything else is network with a cache fallback; only the small install assets
    are precached, so the page is not duplicated into storage.
    Car models and radio tracks are fetched on demand and cached the first time they are used, so a
    car is downloaded once per device and works offline afterwards. */
-const VERSION = 'kart-v17';
+const VERSION = 'kart-v18';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
