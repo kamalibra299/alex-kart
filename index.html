@@ -161,18 +161,50 @@
     background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
     color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
   #garbtn .lbl{font-size:12px;font-weight:700;letter-spacing:.2px}
-  #garage{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
-    background:linear-gradient(to top,rgba(6,10,20,.92),rgba(6,10,20,0));display:none}
-  #garage.on{display:block}
-  #garstrip{display:flex;gap:8px;overflow-x:auto;padding:0 10px 8px;box-sizing:border-box;max-width:100%;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  #garstrip .garc{flex:0 0 auto;scroll-snap-align:start}
-  #garstrip::-webkit-scrollbar{display:none}
-  .garc{flex:0 0 auto;padding:9px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
-    background:rgba(12,20,34,.6);color:#dfe7f5;font-size:12px}
-  .garc.on{border-color:#e8b04a;background:rgba(232,176,74,.22);color:#fff}
-  #garstart{display:block;width:100%;margin-top:6px;padding:13px;border-radius:26px;border:0;
+  /* The garage is a collection sheet, not a strip. Ninety-six cars in one horizontal row is five
+     screen-widths of names with no grouping; a sheet with category chips and a vertical grid is
+     something a thumb can actually use. It fills the screen so the grid gets the height, and the
+     turntable stays visible behind it until انطلق. */
+  /* Opaque on purpose. The sheet used to be a gradient that let the turntable and the billboard
+     read through the header, which put the title in mud behind the chips. The car is still behind
+     the sheet, but the sheet is a surface now, not a haze. */
+  #garage{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    background:#080d16;
+    display:none;flex-direction:column;gap:10px}
+  #garage.on{display:flex}
+  #garhead{font-size:14px;font-weight:700;color:#e8eefb;text-align:center;flex:0 0 auto;
+    padding:2px 0 0;letter-spacing:.2px}
+  #garchips{display:flex;gap:8px;overflow-x:auto;padding:0 0 4px;flex:0 0 auto;scrollbar-width:none}
+  #garchips::-webkit-scrollbar{display:none}
+  .garchip{flex:0 0 auto;padding:8px 13px;border-radius:16px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(12,20,34,.6);color:#dfe7f5;font-size:12px;white-space:nowrap}
+  .garchip.on{border-color:#e8b04a;background:rgba(232,176,74,.22);color:#fff}
+  .garchip b{font-weight:400;opacity:.55;font-size:10px;margin-inline-start:4px}
+  /* grid-auto-rows:max-content matters: with the default auto and a definite height on the grid,
+     every row collapsed to 4 px and the tiles rendered as thin bars. */
+  #gargrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:8px;
+    align-content:start;padding-bottom:4px}
+  /* five across in landscape: a tile has to read as a car at a glance, and at seven it stopped
+     doing that. The grid scrolls, so a longer list costs nothing. */
+  @media (min-width:700px){ #gargrid{grid-template-columns:repeat(5,1fr)} }
+  /* The name gets its own strip with its own background. On the first pass it sat on the art in a
+     low-contrast pill and nobody could read it in daylight. */
+  .gartile{display:block;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#111a28;
+    padding:0;overflow:hidden;color:#e6edfa;font-size:11px;line-height:1.2;text-align:center}
+  .gartile.on{border-color:#e8b04a;background:#1d2233}
+  .gartile.on .nm{background:#e8b04a;color:#20180a;font-weight:700}
+  /* a square that does not depend on flex or aspect-ratio resolving inside a scroll container:
+     padding-top gives the art its own box and the name its own strip underneath, never on top */
+  /* 4:3 art box, not a square: the cars are wide, and on a 390 px tall landscape screen a square
+     tile plus its label only fits one row and a sliver. 4:3 fits two full rows. */
+  .gartile .th{display:block;width:100%;height:auto;aspect-ratio:4/3;background-repeat:no-repeat;
+    background-position:50% 50%;background-color:#0d1520}
+  .gartile .nm{display:block;padding:4px 4px 5px;background:#0a1018;
+    border-top:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #garstart{display:block;width:100%;padding:13px;border-radius:26px;border:0;flex:0 0 auto;
     background:#e8b04a;color:#20180a;font-weight:700;font-size:15px}
-  #garhead{font-size:12px;font-weight:700;opacity:.85;margin:2px 0 6px;text-align:center}
   #cambtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:66px;z-index:6;
     width:46px;height:46px;border-radius:50%;background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
     color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
@@ -226,7 +258,8 @@
   <div id="rotate"><div class="ico"></div><p>لف الموبايل بالعرض<br>اللعبة بتتلعب بالعرض</p></div>
   <div id="garage">
     <div id="garhead" data-i18n="chooseCar">اختار العربية</div>
-    <div id="garstrip"></div>
+    <div id="garchips"></div>
+    <div id="gargrid"></div>
     <button id="garstart">انطلق</button>
   </div>
   <div id="radio">
