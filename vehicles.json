@@ -1,6 +1,6 @@
 {
  "version": 2,
- "count": 103,
+ "count": 105,
  "vehicles": [
   {
    "id": "ambulance",
@@ -2492,6 +2492,129 @@
    "source": "https://mint.gg/free-3d-models/white-city-car",
    "ar": "عربية مدينة بيضا",
    "band": "car"
+  },
+  {
+   "id": "quat-city-bus",
+   "role": "player",
+   "file": "models/quat-city-bus.glb",
+   "bytes": 87696,
+   "length": 12.0,
+   "realLength": 12.0,
+   "wheels": [],
+   "paint": [
+    "Top",
+    "Bottom",
+    "Material"
+   ],
+   "tri": 1530,
+   "weight": 10,
+   "credit": "Quaternius Public Transport Pack, CC0 1.0, Quaternius (GLB conversion by Eclair Assets)",
+   "source": "https://quaternius.com/packs/publictransport.html",
+   "ar": "أتوبيس",
+   "band": "bus",
+   "wheelParts": [
+    {
+     "centroid": [
+      0.34,
+      -0.96,
+      -0.75
+     ],
+     "tris": 176
+    },
+    {
+     "centroid": [
+      0.34,
+      -0.96,
+      0.75
+     ],
+     "tris": 176
+    },
+    {
+     "centroid": [
+      3.19,
+      -0.96,
+      -0.7
+     ],
+     "tris": 176
+    },
+    {
+     "centroid": [
+      3.19,
+      -0.96,
+      0.7
+     ],
+     "tris": 176
+    }
+   ],
+   "note": "wheels are four separate closed shells inside the mesh, 176 tris each; no named wheel nodes in the file",
+   "palette": {
+    "Top": "#f2f2ec",
+    "Bottom": "#f2f2ec",
+    "Material": "#f2f2ec",
+    "Windows": "#1f262c",
+    "Details": "#8c9199",
+    "Bumper": "#6d737a"
+   }
+  },
+  {
+   "id": "quat-school-bus",
+   "role": "player",
+   "file": "models/quat-school-bus.glb",
+   "bytes": 98720,
+   "length": 11.5,
+   "realLength": 11.5,
+   "wheels": [],
+   "paint": [
+    "Yellow"
+   ],
+   "tri": 1782,
+   "weight": 10,
+   "credit": "Quaternius Public Transport Pack, CC0 1.0, Quaternius (GLB conversion by Eclair Assets)",
+   "source": "https://quaternius.com/packs/publictransport.html",
+   "ar": "أتوبيس مدرسة",
+   "band": "bus",
+   "wheelParts": [
+    {
+     "centroid": [
+      3.19,
+      -0.96,
+      -0.7
+     ],
+     "tris": 176
+    },
+    {
+     "centroid": [
+      3.19,
+      -0.96,
+      0.7
+     ],
+     "tris": 176
+    },
+    {
+     "centroid": [
+      -0.37,
+      -0.96,
+      -0.75
+     ],
+     "tris": 176
+    },
+    {
+     "centroid": [
+      -0.37,
+      -0.96,
+      0.75
+     ],
+     "tris": 176
+    }
+   ],
+   "note": "wheels are four separate closed shells inside the mesh, 176 tris each; the file has one node named Wheel holding all four",
+   "palette": {
+    "Yellow": "#f2b73b",
+    "Wheel": "#22262a",
+    "Windows": "#1f262c",
+    "Details": "#4a5057",
+    "Bumper": "#6d737a"
+   }
   }
  ],
  "triSource": "tri = triangles in the file (sum over primitives); triRender = triangles the page draws after the hero merge",
