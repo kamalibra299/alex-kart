@@ -6,7 +6,7 @@
    are precached, so the page is not duplicated into storage.
    Car models and radio tracks are fetched on demand and cached the first time they are used, so a
    car is downloaded once per device and works offline afterwards. */
-const VERSION = 'kart-v31';
+const VERSION = 'kart-v32';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -29,9 +29,11 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
   if (isDoc) {
-    /* network first: a deploy must reach the phone on its first open */
+    /* network first, and network means the network: a plain fetch() is answered out of the
+       browser's HTTP cache, so index.html (max-age=600) came back stale for ten minutes after a
+       deploy and this line wrote that stale copy into the new cache. no-store skips the HTTP cache. */
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-store' }).then((res) => {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put('./index.html', copy)).catch(() => {});
         return res;
@@ -45,7 +47,7 @@ self.addEventListener('fetch', (e) => {
      and the atlas stay cache-first - they are content, not code. */
   if (/\.(js|mjs)$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-store' }).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
