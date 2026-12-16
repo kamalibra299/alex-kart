@@ -225,6 +225,10 @@ window.__hud = function (kmh, rev) {
   (function () {
     var box = document.getElementById('garage'), chips = document.getElementById('garchips'),
         grid = document.getElementById('gargrid'), gs = document.getElementById('garstart');
+    /* If the markup and the bundle ever disagree - an old cached game.js against a new shell, which
+       is exactly what a cache-first service worker produces on the first load after a deploy - the
+       garage must skip instead of throwing and taking the page's other wiring down with it. */
+    if (!box || !chips || !grid || !gs || !document.getElementById('garbtn')) return;
     var cur = 'carconcept', band = 'all', cars = [], loading = null;
     var COLS = 10, ROWS = 10;
     var BANDS = [['all', 'الكل'], ['rally', 'رالي'], ['scit', 'سكوت'], ['car', 'عربيات'],

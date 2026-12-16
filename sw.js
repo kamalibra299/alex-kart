@@ -1,12 +1,12 @@
 /* kart service worker - version 2.
-   The previous worker kept one cache name (kart-v15) across deploys, which is how a phone went on
+   The previous worker kept one cache name (kart-v16) across deploys, which is how a phone went on
    serving pre-update files. This one names its cache by version, drops every other cache on
    activate, and serves the document network-first so a new build is what loads on the first open
    after a deploy. Everything else is network with a cache fallback; only the small install assets
    are precached, so the page is not duplicated into storage.
    Car models and radio tracks are fetched on demand and cached the first time they are used, so a
    car is downloaded once per device and works offline afterwards. */
-const VERSION = 'kart-v15';
+const VERSION = 'kart-v16';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -36,6 +36,22 @@ self.addEventListener('fetch', (e) => {
         caches.open(VERSION).then((c) => c.put('./index.html', copy)).catch(() => {});
         return res;
       }).catch(() => caches.match('./index.html').then((m) => m || caches.match('./')))
+    );
+    return;
+  }
+  /* Code is network-first, like the document. Cache-first for .js is how a deploy pairs a new
+     shell with last release's bundle: the page loads, the old garage code looks for an element the
+     new markup no longer has, and the feature throws before anyone clicks anything. Models, audio
+     and the atlas stay cache-first - they are content, not code. */
+  if (/\.(js|mjs)$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req).then((m) => m || Response.error()))
     );
     return;
   }

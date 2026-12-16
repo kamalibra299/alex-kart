@@ -1,8 +1,8 @@
-  5754022  game.js
+  5754405  game.js
    479999  garage-tiles.png
-    29385  index.html
+    29396  index.html
       429  manifest.webmanifest
-     2208  sw.js
+     2948  sw.js
     57332  vehicles.json
    840769  audio/track-1.mp3
    840769  audio/track-2.mp3
