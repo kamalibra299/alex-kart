@@ -1,7 +1,7 @@
-sha256 index.html 261064ba9c5944d2b355a01e7ee91e3dc66c7da399606016bb985c566ff0ff8a
-sha256 sw.js c0ace1ff0d0460a8f4d6359209cb001a91441c007cefe864e352b00a45d2e5c7
+sha256 index.html 726f7b8b69b22715a9ba8812a89ef35106830fc43c648fb29de619b04beaff40
+sha256 game.js c48c99e20208634e3d7ca9c228f6885ae4c53d7ecc5fd732cfee5c31430cc928
+sha256 sw.js 76cec9afe7951157210b8313f6d6a836281e5e654fb605c8a52b2f0879428475
 sha256 manifest.webmanifest eb254ce0fa915841cc7bb517ebc0f3240c07b736b4519f9f670781d36456ef8a
 sha256 vehicles.json ab25feef5c5375ff219d1f76bf0c667cc73c6007ca39272adbf5eada2f442dfe
-cache kart-v11
-models/ 25 glb files, fetched per car and cached by the service worker
-audio/ 6 mp3 tracks, fetched on first play and cached by the service worker
+cache kart-v13
+index.html shell, game.js the game (defer), models/ per-car on demand, audio/ on first play
