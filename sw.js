@@ -6,7 +6,7 @@
    are precached, so the page is not duplicated into storage.
    Car models and radio tracks are fetched on demand and cached the first time they are used, so a
    car is downloaded once per device and works offline afterwards. */
-const VERSION = 'kart-v21';
+const VERSION = 'kart-v22';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
