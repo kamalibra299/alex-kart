@@ -185,7 +185,10 @@
      every row collapsed to 4 px and the tiles rendered as thin bars. */
   #gargrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
     display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:8px;
-    align-content:start;padding-bottom:4px}
+    align-content:start;
+    /* the launch bar sits below the grid, so the last row has to be able to scroll clear of it:
+       bottom padding is the bar's height plus the column gap. */
+    padding-bottom:calc(46px + 10px);scroll-padding-bottom:calc(46px + 10px)}
   /* five across in landscape: a tile has to read as a car at a glance, and at seven it stopped
      doing that. The grid scrolls, so a longer list costs nothing. */
   @media (min-width:700px){ #gargrid{grid-template-columns:repeat(5,1fr)} }
@@ -201,6 +204,10 @@
      tile plus its label only fits one row and a sliver. 4:3 fits two full rows. */
   .gartile .th{display:block;width:100%;height:auto;aspect-ratio:4/3;background-repeat:no-repeat;
     background-position:50% 50%;background-color:#0d1520}
+  /* landscape phone (844x390 is his): a 4:3 art box makes a row 140 px tall, and the space between
+     the chips and the launch bar is about 250 px - one full row and a sliver, which is what he saw.
+     16:9 brings the row to about 111 px so two full rows fit without scrolling. */
+  @media (max-height:520px){ .gartile .th{aspect-ratio:16/9} }
   .gartile .nm{display:block;padding:4px 4px 5px;background:#0a1018;
     border-top:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #garstart{display:block;width:100%;padding:13px;border-radius:26px;border:0;flex:0 0 auto;
@@ -356,6 +363,8 @@
 <div id="settings"><div class="sheet">
   <div class="row" id="langrow"><span data-i18n="language">اللغة</span><div id="langchips"></div></div>
   <div class="row" id="ctrlrow"><span data-i18n="controls">طريقة التحكم</span><div id="ctrlchips"></div></div>
+  <div class="row" id="qualrow"><span>الجودة</span><div id="qualchips"></div></div>
+  <div id="perfline" style="width:100%;font:11px/1.4 ui-monospace,monospace;color:#8fa4c4;text-align:center;letter-spacing:.02em"></div>
   <div class="row" id="ctrlnote" data-i18n="ctrlNote">الإمالة: امسك الموبايل أفقي شوية مايل، وهيطلب صلاحية الحركة مرة واحدة.</div>
   <div class="row" id="ftrow"><span>مؤشر الإطارات</span><button id="ftbtn">إيقاف</button></div>
   <div class="row" id="ftreprow"><span data-i18n="ftReport">تقرير الإطارات</span><button id="ftrep" data-i18n="ftReportBtn">اعرض</button></div>
@@ -364,7 +373,7 @@
   <div id="credit"></div>
   <div id="proto"></div>
 </div></div>
-<script defer src="game.js?v=f6b729cc"></script>
+<script defer src="game.js?v=60481c80"></script>
 
 <script>
 (function () {
