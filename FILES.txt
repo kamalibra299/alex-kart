@@ -1,0 +1,6 @@
+sha256 index.html 538003a40b92bacede1f488c0cbdc7b047c589139020eb3385be048fcb65a585
+sha256 sw.js ac51d394aa0808eca57401262cbc673e093ca87a0be1ed0ba081aa975fde7eec
+sha256 manifest.webmanifest eb254ce0fa915841cc7bb517ebc0f3240c07b736b4519f9f670781d36456ef8a
+sha256 vehicles.json ab25feef5c5375ff219d1f76bf0c667cc73c6007ca39272adbf5eada2f442dfe
+cache kart-v9
+models/ 25 glb files, fetched on demand and cached by the service worker

@@ -1,0 +1,483 @@
+{
+ "version": 1,
+ "count": 32,
+ "vehicles": [
+  {
+   "id": "ambulance",
+   "role": "traffic",
+   "file": "models/ambulance.glb",
+   "bytes": 144984,
+   "length": 5.2,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 3100,
+   "weight": 1,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "carconcept",
+   "role": "player",
+   "file": "models/carconcept.glb",
+   "bytes": 1753292,
+   "length": 4.15,
+   "wheels": [
+    "WheelFrontL",
+    "WheelFrontR",
+    "WheelRearL",
+    "WheelRearR"
+   ],
+   "paint": [
+    "Paint 1 Carmine",
+    "Paint 2 Carmine"
+   ],
+   "tri": 213347,
+   "weight": 0,
+   "credit": "CarConcept, CC BY 4.0, Eric Chadwick / Darmstadt Graphics Group, 2024"
+  },
+  {
+   "id": "delivery",
+   "role": "traffic",
+   "file": "models/delivery.glb",
+   "bytes": 128852,
+   "length": 5.2,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 3100,
+   "weight": 5,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "escooter",
+   "role": "player",
+   "file": "models/escooter.glb",
+   "bytes": 440520,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "hatchback",
+   "role": "traffic",
+   "file": "models/hatchback.glb",
+   "bytes": 109420,
+   "length": 4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 2800,
+   "weight": 16,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "moped",
+   "role": "player",
+   "file": "models/moped.glb",
+   "bytes": 688404,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "police",
+   "role": "traffic",
+   "file": "models/police.glb",
+   "bytes": 122224,
+   "length": 4.6,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 2900,
+   "weight": 1,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-bombom",
+   "role": "traffic",
+   "file": "models/scit-bombom.glb",
+   "bytes": 162124,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-brigadeiro",
+   "role": "traffic",
+   "file": "models/scit-brigadeiro.glb",
+   "bytes": 165840,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-cocada",
+   "role": "traffic",
+   "file": "models/scit-cocada.glb",
+   "bytes": 159408,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-dengo",
+   "role": "traffic",
+   "file": "models/scit-dengo.glb",
+   "bytes": 170872,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-fosforo",
+   "role": "traffic",
+   "file": "models/scit-fosforo.glb",
+   "bytes": 160560,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-jujuba",
+   "role": "traffic",
+   "file": "models/scit-jujuba.glb",
+   "bytes": 165240,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-lampejo",
+   "role": "traffic",
+   "file": "models/scit-lampejo.glb",
+   "bytes": 158952,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-pirulito",
+   "role": "traffic",
+   "file": "models/scit-pirulito.glb",
+   "bytes": 167532,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-polvora",
+   "role": "traffic",
+   "file": "models/scit-polvora.glb",
+   "bytes": 166532,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-pudim",
+   "role": "traffic",
+   "file": "models/scit-pudim.glb",
+   "bytes": 164272,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-rapadura",
+   "role": "traffic",
+   "file": "models/scit-rapadura.glb",
+   "bytes": 173032,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "scit-rastilho",
+   "role": "traffic",
+   "file": "models/scit-rastilho.glb",
+   "bytes": 164040,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "sedan",
+   "role": "traffic",
+   "file": "models/sedan.glb",
+   "bytes": 106036,
+   "length": 4.4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 2600,
+   "weight": 30,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "suv",
+   "role": "traffic",
+   "file": "models/suv.glb",
+   "bytes": 108544,
+   "length": 4.8,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 3000,
+   "weight": 8,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "taxi",
+   "role": "traffic",
+   "file": "models/taxi.glb",
+   "bytes": 110124,
+   "length": 4.4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 2600,
+   "weight": 24,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "truck-flat",
+   "role": "traffic",
+   "file": "models/truck-flat.glb",
+   "bytes": 128516,
+   "length": 5.6,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 3000,
+   "weight": 4,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "tuk",
+   "role": "player",
+   "file": "models/tuk.glb",
+   "bytes": 460936,
+   "length": null,
+   "wheels": [],
+   "paint": [],
+   "tri": null,
+   "weight": 0,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "van",
+   "role": "traffic",
+   "file": "models/van.glb",
+   "bytes": 108268,
+   "length": 4.9,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 2500,
+   "weight": 18,
+   "credit": "see CREDITS.md"
+  },
+  {
+   "id": "ferrari",
+   "role": "player",
+   "file": null,
+   "bytes": null,
+   "length": 4.53,
+   "wheels": [
+    "wheel_fl",
+    "wheel_fr",
+    "wheel_rl",
+    "wheel_rr"
+   ],
+   "paint": [],
+   "tri": 358788,
+   "weight": 0,
+   "credit": "Ferrari 458 model distributed via three.js examples",
+   "available": false
+  },
+  {
+   "id": "race",
+   "role": "traffic",
+   "file": null,
+   "bytes": null,
+   "length": 4.2,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 2900,
+   "weight": 0,
+   "credit": "see CREDITS.md",
+   "available": false
+  },
+  {
+   "id": "motorcycle",
+   "role": "traffic",
+   "file": null,
+   "bytes": null,
+   "length": 2.1,
+   "wheels": [
+    "wheel-front",
+    "wheel-back"
+   ],
+   "paint": [],
+   "tri": 960,
+   "weight": 0,
+   "credit": "see CREDITS.md",
+   "available": false
+  },
+  {
+   "id": "truck-red",
+   "role": "traffic",
+   "file": null,
+   "bytes": null,
+   "length": 5.4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 946,
+   "weight": 0,
+   "credit": "see CREDITS.md",
+   "available": false
+  },
+  {
+   "id": "truck-green",
+   "role": "traffic",
+   "file": null,
+   "bytes": null,
+   "length": 5.4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 1104,
+   "weight": 0,
+   "credit": "see CREDITS.md",
+   "available": false
+  },
+  {
+   "id": "truck-purple",
+   "role": "traffic",
+   "file": null,
+   "bytes": null,
+   "length": 5.4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 814,
+   "weight": 0,
+   "credit": "see CREDITS.md",
+   "available": false
+  },
+  {
+   "id": "truck-yellow",
+   "role": "traffic",
+   "file": null,
+   "bytes": null,
+   "length": 5.4,
+   "wheels": [
+    "wheel-front-left",
+    "wheel-front-right",
+    "wheel-back-left",
+    "wheel-back-right"
+   ],
+   "paint": [],
+   "tri": 989,
+   "weight": 0,
+   "credit": "see CREDITS.md",
+   "available": false
+  }
+ ]
+}
