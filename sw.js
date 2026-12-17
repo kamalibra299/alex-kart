@@ -6,8 +6,9 @@
    are precached, so the page is not duplicated into storage.
    Car models and radio tracks are fetched on demand and cached the first time they are used, so a
    car is downloaded once per device and works offline afterwards. */
-const VERSION = 'kart-v32';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const VERSION = 'kart-v33';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+  './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -17,7 +18,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      /* Only OUR caches. Two games live on kamalibra299.github.io, so deleting every cache that is
+         not this version's name deletes the other game's cache on every kart deploy. Scope it. */
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k.indexOf('kart-') === 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
