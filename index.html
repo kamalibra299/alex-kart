@@ -266,46 +266,86 @@
   font:600 13px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px}
 #ftbtn.on{background:#2f7d4f;border-color:#3d9e64;color:#fff}
 </style></head><body>
+<div id="loadprog" style="display:none;position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:98;
+ background:rgba(8,14,26,.72);color:#e9eef7;font:600 13px/1.4 system-ui,-apple-system,sans-serif;
+ padding:8px 14px;border-radius:999px;direction:rtl;pointer-events:none">بيحمّل…</div>
 <div id="loadfail" style="display:none;position:fixed;inset:0;z-index:99;background:#0b1226;color:#f2e6c8;
  font-family:system-ui,-apple-system,sans-serif;direction:rtl;display:none;flex-direction:column;
  align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center">
-  <div style="font-size:19px;line-height:1.6">اللعبة ما فتحتش.<br>اتأكد إن فيه نت، وبعدين حمّل الصفحة تاني.</div>
+  <div style="font-size:19px;line-height:1.6">التحميل واقف.<br>مفيش أي حاجة وصلت من ٢٠ ثانية.</div>
   <button onclick="location.reload()" style="font:inherit;font-size:17px;padding:12px 26px;border-radius:12px;
    border:1px solid rgba(240,200,120,.5);background:#16233a;color:#f2e6c8">جرّب تاني</button>
-  <div style="font-size:13px;opacity:.6">لو النت شغال، اقفل الصفحة وافتحها من الأول.</div>
+  <div style="font-size:13px;opacity:.6">دوس جرّب تاني — بيكمّل من اللي اتزل، مش من الأول.</div>
 </div>
 <script>
 /* Safari evicts storage under pressure, and a cleared cache makes fetches fail. Show the message only
    when the failure is real: three asset errors, or no hero car after 40 s, or the game never got ready.
    One stray image error must not put a full-screen notice over a game that is running. */
 (function () {
-  var shown = false, errs = 0;
-  /* A notice that says the game is dead while it is loading fine is worse than no notice: he
-     would believe it and stop. So the check is live in both directions - nothing is shown if the
-     game is ready, and the notice goes away by itself if the game finishes after it appeared. */
-  function isReady() { return !!(window.__ready && window.__heroId); }
+  window.__bootT = Date.now();
+  var shown = false, errs = 0, softShown = false;
+  /* A NOTICE THAT BLAMES THE PLAYER FOR A SLOW DOWNLOAD IS A BUG, NOT A SAFETY NET. This used to fire on
+     a wall clock - 25 s for __ready, 40 s for __heroId - which on a cold cache over a weak connection
+     put a full-screen "check your connection" over a game that was loading perfectly well. It now fires
+     only when NOTHING has progressed for 20 s, and while anything is still arriving it shows a progress
+     line instead. Nothing that is not required to play may block the way in, so __heroId is gone. */
+  var STALL_MS = 20000;
+  function lastProgress() {
+    return window.__lastProgress || window.__bootT || (window.__bootT = Date.now());
+  }
+  function isReady() { return !!window.__ready; }
   function fail() {
     if (shown || isReady()) return;
     shown = true;
     var d = document.getElementById('loadfail');
     if (d) d.style.display = 'flex';
+    var p = document.getElementById('loadprog');
+    if (p) p.style.display = 'none';
+  }
+  function soft(on, txt) {
+    var p = document.getElementById('loadprog');
+    if (!p) return;
+    if (isReady() || shown) { p.style.display = 'none'; softShown = false; return; }
+    p.style.display = on ? 'block' : 'none';
+    if (txt) p.textContent = txt;
+    softShown = !!on;
+  }
+  function progressText() {
+    var t = 0, m = 0;
+    try {
+      var T = window.__tiles || {};
+      t = (T.index || []).filter(function (x) { return x.loaded; }).length;
+      m = T.loaded || 0;
+    } catch (e) {}
+    var secs = Math.round((Date.now() - (window.__bootT || Date.now())) / 1000);
+    return 'بيحمّل… ' + (t ? t + ' تايل' : 'الملفات') + ' · ' + secs + ' ث';
   }
   setInterval(function () {
-    if (!shown || !isReady()) return;
-    shown = false;
-    var d = document.getElementById('loadfail');
-    if (d) d.style.display = 'none';
-  }, 2000);
+    if (isReady()) { soft(false); if (shown) { shown = false; var d = document.getElementById('loadfail'); if (d) d.style.display = 'none'; } return; }
+    /* WHILE THE PAGE IS STILL FETCHING ITS OWN FILES IT IS BY DEFINITION PROGRESSING. game.js is
+       3.9 MB: at 50 KB/s that is 78 s before a single tile can even start, and the old rule called
+       that a stall 20 s in. The browser's own load event is the honest boundary - before it, show the
+       elapsed time and never fail; after it, silence for 20 s is a real stall. */
+    if (document.readyState !== 'complete') {
+      var s2 = Math.round((Date.now() - (window.__bootT || Date.now())) / 1000);
+      var n = 0;
+      try { n = performance.getEntriesByType('resource').length; } catch (e) {}
+      soft(true, 'بننزّل ملفات اللعبة… ' + s2 + ' ث' + (n ? ' · ' + n + ' ملف' : ''));
+      return;
+    }
+    var idle = Date.now() - lastProgress();
+    if (idle > STALL_MS) { fail(); return; }
+    soft(true, progressText());
+  }, 1000);
   window.addEventListener('error', function (e) {
     var t = e && e.target;
     if (!t) return;
-    if (t.tagName === 'SCRIPT' || t.tagName === 'LINK') { fail(); return; }
-    if (t.tagName === 'IMG') { errs++; if (errs >= 3) fail(); }
+    /* a single script or image that fails is retried by the browser and by the service worker; only a
+       repeated pattern is a real failure */
+    if (t.tagName === 'SCRIPT' || t.tagName === 'LINK') { errs += 2; if (errs >= 3 && !isReady()) fail(); return; }
+    if (t.tagName === 'IMG') { errs++; if (errs >= 3 && !isReady()) fail(); }
   }, true);
-  setTimeout(function () { if (!window.__ready) fail(); }, 25000);
-  setTimeout(function () { if (!window.__heroId) fail(); }, 40000);
-  window.__loadFail = fail;
-})();</script>
+  window.__loadFail = fail;})();</script>
 <canvas id="c"></canvas>
   <button id="garbtn" title="الجراج">🏁<span class="lbl" data-i18n="garage">الجراج</span></button>
   <button id="cambtn" title="الكاميرا">🎥</button>
@@ -426,7 +466,7 @@
   <div id="credit"></div>
   <div id="proto"></div>
 </div></div>
-<script defer src="game.js?v=b7ba09ec"></script>
+<script defer src="game.js?v=ccda3298"></script>
 
 <script>
 (function () {
