@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"k": "w", "t": "sea"}, "geometry": {"type": "Polygon", "coordinates": [[[29.91536, 31.23645], [29.91536, 31.25891], [29.93782, 31.25891], [29.93782, 31.23645], [29.91536, 31.23645]]]}}]}
