@@ -1,0 +1,549 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1226">
+<title>كارت الكورنيش</title>
+<!-- installable on the phone: the deployed page carried these and the source did not, so a plain
+     rebuild would have dropped the manifest, the home-screen icon and the service worker -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f14">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<script>if ('serviceWorker' in navigator) { addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); }); }</script>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1226;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent}
+  #c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+  #hud{position:fixed;top:-999px;left:-999px;color:#fff;
+    font-size:13px;line-height:1.35;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;text-align:right}
+  #spd{font-size:26px;font-weight:700;letter-spacing:.5px}
+  #spd span{font-size:12px;font-weight:400;opacity:.8}
+  .pad{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:5}
+  #steer{right:14px}
+  #pedals{left:14px;flex-direction:column}
+  .btn{width:74px;height:74px;border-radius:50%;background:rgba(12,20,34,.42);
+    border:1px solid rgba(255,255,255,.35);color:#fff;font-size:24px;
+    display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);
+    transition:background .08s,transform .08s}
+  .btn:active,.btn.on{background:rgba(255,255,255,.32);transform:scale(.95)}
+  #pedals .btn{height:64px;width:64px;font-size:13px}
+  /* reverse is a pedal of its own, never a long brake press: the brake must not be able to mean
+     "go backwards" without saying so */
+  #pedals #b-rev{font-size:12px;font-weight:700;border-style:dashed;opacity:.9}
+  #start{position:fixed;inset:0;background:rgba(6,10,20,.82);color:#fff;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;text-align:center;padding:24px}
+  #start h1{margin:0;font-size:20px;font-weight:700}
+  #start p{margin:0;font-size:13px;opacity:.8;line-height:1.6;max-width:300px}
+  #go{padding:13px 34px;border-radius:30px;border:0;background:#e8b04a;color:#20180a;
+    font-size:15px;font-weight:700}
+
+  #start{gap:8px;padding:12px}
+  #start h1{font-size:17px;letter-spacing:.2px}
+  #cards{display:flex;gap:12px;overflow-x:auto;overflow-y:visible;width:100%;max-width:430px;
+    padding:10px 4px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  #cards::-webkit-scrollbar{display:none}
+  .card{position:relative;flex:0 0 138px;display:flex;flex-direction:column;scroll-snap-align:center;
+    border-radius:16px;overflow:hidden;isolation:isolate;cursor:pointer;
+    background:radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),
+      linear-gradient(165deg,#243356 0%,#16203a 45%,#0a1020 100%);
+    border:1px solid rgba(190,205,230,.22);
+    box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
+    transition:transform .14s,border-color .14s}
+  .card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:overlay;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.55) 0 1px,rgba(0,0,0,.4) 1px 3px)}
+  .card::after{content:'';position:absolute;top:-40%;left:-80%;width:55%;height:180%;pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));
+    transform:skewX(-18deg);opacity:0}
+  .card.on{animation:lift .4s cubic-bezier(.2,.9,.25,1)}
+  @keyframes lift{0%{transform:translateY(0) scale(1)}55%{transform:translateY(-7px) scale(1.045)}100%{transform:translateY(-3px) scale(1)}}
+  .card.on .rt{animation:flare 1s ease-out}
+  @keyframes flare{0%{color:#fff;text-shadow:0 0 0 rgba(255,214,140,0)}
+    28%{color:#fff8e2;text-shadow:0 0 16px rgba(255,222,160,.95),0 0 44px rgba(255,170,60,.65)}
+    100%{color:#ffd479;text-shadow:0 2px 8px rgba(120,70,0,.95)}}
+  .card.on::before{animation:foil 1.2s ease-out}
+  @keyframes foil{0%{opacity:.14}35%{opacity:.36}100%{opacity:.2}}
+  .card.on{box-shadow:0 14px 32px rgba(232,176,74,.34),0 0 0 1px rgba(255,214,140,.45),
+    inset 0 0 22px rgba(255,200,120,.18),0 8px 20px rgba(0,0,0,.5)}
+  .card.on{transform:translateY(-3px);border-color:rgba(232,176,74,.85);
+    box-shadow:0 12px 26px rgba(232,176,74,.22),inset 0 0 0 1px rgba(255,214,140,.35),0 8px 20px rgba(0,0,0,.5)}
+  .card.on::after{animation:sheen 1.15s ease-out}
+  @keyframes sheen{0%{left:-80%;opacity:0}25%{opacity:.9}100%{left:130%;opacity:0}}
+  .card.top{border-color:rgba(232,176,74,.8);
+    background:radial-gradient(120% 90% at 50% -10%,rgba(255,220,150,.22),rgba(255,255,255,0) 55%),
+      linear-gradient(165deg,#3a2f16 0%,#1d2233 42%,#0b0f1a 100%);
+    box-shadow:0 10px 26px rgba(232,176,74,.22),inset 0 0 0 1px rgba(255,214,140,.28)}
+  .card.top::before{opacity:.2}
+  .card .shot{position:relative;height:116px;flex:0 0 auto;overflow:hidden;background:#0b1226}
+  .card .shot img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+  .card .shot .mono{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    font-size:46px;font-weight:900;color:#fff;background:linear-gradient(160deg,var(--c),#0b1226 88%)}
+  .card .shot .fade{position:absolute;inset:0;
+    background:linear-gradient(to bottom,rgba(10,16,32,0) 42%,rgba(10,16,32,.82) 86%,#0a1020 100%)}
+  .card .rt{position:absolute;top:6px;left:7px;z-index:3;font-size:20px;font-weight:900;letter-spacing:-.6px;
+    color:#eef2fb;text-shadow:0 2px 7px rgba(0,0,0,.95);font-variant-numeric:tabular-nums}
+  .card.top .rt{color:#ffd479;text-shadow:0 2px 8px rgba(120,70,0,.95)}
+  .card .nm{padding:5px 9px 0;text-align:right;font-size:13px;font-weight:800;color:#fff;
+    letter-spacing:.1px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+  .card .pw{padding:0 9px 4px;text-align:right;font-size:9.5px;font-weight:700;letter-spacing:.5px;
+    color:#f0c877;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  .card .pw.off{color:#8791a6}
+  .card .stats{padding:0 9px 7px;display:flex;flex-direction:column;gap:2px}
+  .card .st{display:flex;align-items:center;gap:4px;font-size:8px;color:#a9b5ca;line-height:1}
+  .card .st span{width:24px;text-align:right;flex:0 0 auto}
+  .card .st .tr{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+  .card .st .tr i{display:block;height:100%;background:linear-gradient(90deg,#c9922f,#f6d79a)}
+  .card .st b{width:20px;text-align:left;font-weight:700;color:#e7edf8;flex:0 0 auto;font-size:8px}
+  #pickhint{font-size:9.5px;opacity:.5;line-height:1.5}
+  #cardsload{font-size:12px;opacity:.7;padding:14px 0}
+  #pickname{font-size:12px;font-weight:700;color:#ffd479;min-height:15px}
+  #pname{width:190px;padding:9px 12px;border-radius:12px;border:1px solid rgba(190,205,230,.35);
+    background:rgba(12,20,34,.55);color:#fff;font-size:13px;text-align:center}
+  #pname::placeholder{color:rgba(255,255,255,.45)}
+  #nonote{font-size:10.5px;opacity:.6;line-height:1.4}
+  #gauge{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));width:138px;height:138px;
+    margin-left:-69px;z-index:4;pointer-events:none;
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(232,176,74,.28))}
+  #langbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .lchip{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;color:#cfd8e8;
+    border:1px solid rgba(190,205,230,.35);background:rgba(12,20,34,.55)}
+  .lchip.on{border-color:#e8b04a;color:#20180a;background:#e8b04a}
+  #setbtn{padding:6px 16px;border-radius:20px;border:1px solid rgba(190,205,230,.35);
+    background:rgba(12,20,34,.55);color:#cfd8e8;font-size:11px;font-weight:700}
+  #settings{position:fixed;inset:0;z-index:30;display:none;background:rgba(4,7,14,.9);
+    align-items:flex-end;justify-content:center}
+  #settings.open{display:flex}
+  #settings .sheet{width:100%;max-width:430px;background:linear-gradient(180deg,#121a2c,#080c16);
+    border-top:1px solid rgba(240,200,120,.45);border-radius:18px 18px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:16px;align-items:center;color:#e7edf8}
+  #settings .row{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:13px;font-weight:700}
+  #langchips{display:flex;gap:8px}
+  #setclose{padding:9px 26px;border-radius:22px;border:0;background:#e8b04a;color:#20180a;font-size:13px;font-weight:700}
+  #diag{position:fixed;left:8px;top:8px;z-index:40;display:none;font:11px/1.35 ui-monospace,monospace;color:#d8e6ff;background:rgba(4,8,16,.72);padding:6px 8px;border-radius:8px;white-space:pre;pointer-events:none}
+  #diag.on{display:block}
+  #ctrlchips{display:flex;gap:6px}
+  .cchip{padding:5px 10px;border-radius:14px;border:1px solid rgba(190,205,230,.35);background:transparent;
+    color:#cfe0ff;font:700 11px/1 system-ui;letter-spacing:.04em}
+  .cchip.on{background:#3b6fd4;border-color:#3b6fd4;color:#fff}
+  #ftrepbox{position:fixed;inset:0;z-index:45;background:rgba(4,8,16,.96);color:#dfe7f5;display:none;
+    flex-direction:column;gap:10px;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+  #ftrepbox.on{display:flex}
+  #ftrephint{font-size:12px;opacity:.75;margin:0;text-align:center}
+  #ftreptext{flex:1;width:100%;box-sizing:border-box;resize:none;background:#070d18;color:#cfe0ff;
+    border:1px solid rgba(190,205,230,.3);border-radius:10px;padding:10px;
+    font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:left}
+  #ftrepclose{padding:12px;border-radius:22px;border:0;background:#e8b04a;color:#20180a;font-weight:700;font-size:14px}
+  #ctrlnote{font-size:10.5px;font-weight:400;opacity:.6;line-height:1.5;text-align:center}
+  .bchip.on{background:#3b6fd4;border-color:#3b6fd4;color:#fff}
+  #credit{font-size:9.5px;opacity:.45;text-align:center;line-height:1.5;margin-top:2px}
+  #rotate{position:fixed;inset:0;z-index:60;background:#070b14;color:#e9eef7;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  #rotate.on{display:flex}
+  #rotate .ico{width:74px;height:74px;border:3px solid #e8b04a;border-radius:14px;
+    animation:tilt 1.8s ease-in-out infinite}
+  @keyframes tilt{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  #rotate p{margin:0;font-size:14px;opacity:.85;max-width:260px;line-height:1.6}
+  /* landscape HUD: pedals bottom left, steering bottom right, buttons top right */
+  @media (orientation:landscape){
+    #gauge{left:auto;right:16px;bottom:calc(10px + env(safe-area-inset-bottom));
+      width:118px;height:118px;transform:none}
+    #gauge *{transform-origin:center}
+    #pedals{left:16px;bottom:calc(12px + env(safe-area-inset-bottom));flex-direction:row}
+    #steer{right:120px;bottom:calc(12px + env(safe-area-inset-bottom))}
+    .btn{width:64px;height:64px}
+    #pedals .btn{width:56px;height:56px}
+    #garage{padding-left:max(10px, env(safe-area-inset-left));padding-right:max(10px, env(safe-area-inset-right))}
+  }
+  /* the garage used to be a bare 🏁 glyph: on a phone that is an icon with no word on it, and
+     car selection was unfindable. It carries its own label now. */
+  #garbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:120px;z-index:6;
+    min-width:46px;height:46px;padding:0 12px 0 8px;gap:6px;border-radius:23px;
+    background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
+    color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+  #garbtn .lbl{font-size:12px;font-weight:700;letter-spacing:.2px}
+  /* The garage is a collection sheet, not a strip. Ninety-six cars in one horizontal row is five
+     screen-widths of names with no grouping; a sheet with category chips and a vertical grid is
+     something a thumb can actually use. It fills the screen so the grid gets the height, and the
+     turntable stays visible behind it until انطلق. */
+  /* Opaque on purpose. The sheet used to be a gradient that let the turntable and the billboard
+     read through the header, which put the title in mud behind the chips. The car is still behind
+     the sheet, but the sheet is a surface now, not a haze. */
+  #garage{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    background:#080d16;
+    display:none;flex-direction:column;gap:10px}
+  #garage.on{display:flex}
+  #garhead{font-size:14px;font-weight:700;color:#e8eefb;text-align:center;flex:0 0 auto;
+    padding:2px 0 0;letter-spacing:.2px}
+  #garchips{display:flex;gap:8px;overflow-x:auto;padding:0 0 4px;flex:0 0 auto;scrollbar-width:none}
+  #garchips::-webkit-scrollbar{display:none}
+  .garchip{flex:0 0 auto;padding:8px 13px;border-radius:16px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(12,20,34,.6);color:#dfe7f5;font-size:12px;white-space:nowrap}
+  .garchip.on{border-color:#e8b04a;background:rgba(232,176,74,.22);color:#fff}
+  .garchip b{font-weight:400;opacity:.55;font-size:10px;margin-inline-start:4px}
+  /* grid-auto-rows:max-content matters: with the default auto and a definite height on the grid,
+     every row collapsed to 4 px and the tiles rendered as thin bars. */
+  #gargrid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:8px;
+    align-content:start;
+    /* the launch bar sits below the grid, so the last row has to be able to scroll clear of it:
+       bottom padding is the bar's height plus the column gap. */
+    padding-bottom:calc(46px + 10px);scroll-padding-bottom:calc(46px + 10px)}
+  /* five across in landscape: a tile has to read as a car at a glance, and at seven it stopped
+     doing that. The grid scrolls, so a longer list costs nothing. */
+  @media (min-width:700px){ #gargrid{grid-template-columns:repeat(5,1fr)} }
+  /* The name gets its own strip with its own background. On the first pass it sat on the art in a
+     low-contrast pill and nobody could read it in daylight. */
+  .gartile{display:block;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#111a28;
+    padding:0;overflow:hidden;color:#e6edfa;font-size:11px;line-height:1.2;text-align:center}
+  .gartile.on{border-color:#e8b04a;background:#1d2233}
+  .gartile.on .nm{background:#e8b04a;color:#20180a;font-weight:700}
+  /* a square that does not depend on flex or aspect-ratio resolving inside a scroll container:
+     padding-top gives the art its own box and the name its own strip underneath, never on top */
+  /* 4:3 art box, not a square: the cars are wide, and on a 390 px tall landscape screen a square
+     tile plus its label only fits one row and a sliver. 4:3 fits two full rows. */
+  .gartile .th{display:block;width:100%;height:auto;aspect-ratio:4/3;background-repeat:no-repeat;
+    background-position:50% 50%;background-color:#0d1520}
+  /* landscape phone (844x390 is his): a 4:3 art box makes a row 140 px tall, and the space between
+     the chips and the launch bar is about 250 px - one full row and a sliver, which is what he saw.
+     16:9 brings the row to about 111 px so two full rows fit without scrolling. */
+  @media (max-height:520px){ .gartile .th{aspect-ratio:16/9} }
+  .gartile .nm{display:block;padding:4px 4px 5px;background:#0a1018;
+    border-top:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #garstart{display:block;width:100%;padding:13px;border-radius:26px;border:0;flex:0 0 auto;
+    background:#e8b04a;color:#20180a;font-weight:700;font-size:15px}
+  #cambtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:66px;z-index:6;
+    width:46px;height:46px;border-radius:50%;background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
+    color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+  #fpsbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:174px;z-index:6;
+    padding:6px 12px;border-radius:20px;border:1px solid rgba(190,205,230,.35);
+    background:rgba(12,20,34,.55);color:#dfe8f5;font:600 12px/1 system-ui;letter-spacing:.4px}
+  #fpsbtn.on{background:#2f7d4f;border-color:#3d9e64;color:#fff}
+  #fpsro{position:fixed;top:calc(52px + env(safe-area-inset-top));left:10px;z-index:7;display:none;
+    color:#d6f2e0;background:rgba(8,14,24,.62);border:1px solid rgba(120,200,150,.25);
+    padding:5px 9px;border-radius:8px;font:600 12px/1.35 ui-monospace,Menlo,monospace;
+    white-space:nowrap;pointer-events:none}
+  #radiobtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:6;
+    width:46px;height:46px;border-radius:50%;background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
+    color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+  #radio{position:fixed;inset:0;z-index:30;background:rgba(6,10,20,.94);color:#e9eef7;
+    display:none;flex-direction:column;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+  #radio.on{display:flex}
+  #radio h2{margin:0 0 10px;font-size:15px;font-weight:700;text-align:center;letter-spacing:.3px}
+  #cassette{width:190px;height:120px;margin:6px auto 10px;border-radius:8px;
+    background:linear-gradient(160deg,#2b2f38,#14171d);border:1px solid #3a4150;position:relative}
+  #cassette .reel{position:absolute;top:34px;width:44px;height:44px;border-radius:50%;
+    border:6px solid #6b7382;background:#1b1f26}
+  #cassette .reel.l{left:22px} #cassette .reel.r{right:22px}
+  #cassette .reel::after{content:'';position:absolute;inset:14px;border-radius:50%;background:#0d1015}
+  #cassette.playing .reel{animation:spin 2.2s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #cassette .lab{position:absolute;left:18px;right:18px;top:82px;height:22px;border-radius:3px;
+    background:#c9c3b0;color:#20180a;font-size:8px;line-height:22px;text-align:center;overflow:hidden}
+  #nowplaying{text-align:center;font-size:12px;opacity:.85;margin:2px 0 10px;min-height:16px}
+  #rctl{display:flex;justify-content:center;gap:14px;align-items:center}
+  #rctl button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.08);color:#fff;font-size:18px}
+  #rvol{width:100%;margin:14px 0 6px}
+  #rlist{flex:1;overflow-y:auto;margin-top:8px;font-size:12px}
+  #rlist div{padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.08);margin-bottom:6px;
+    display:flex;justify-content:space-between;gap:8px}
+  #rlist div.on{background:rgba(232,176,74,.18);border-color:rgba(232,176,74,.5)}
+  #rlist small{opacity:.55}
+  #rfile{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px dashed rgba(255,255,255,.35);
+    background:transparent;color:#cfe0ff;font-size:12px}
+  #rmsg{font-size:11px;opacity:.6;text-align:center;margin-top:8px;min-height:14px}
+  #rclose{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:16px}
+  #photocredit{font-size:8px;opacity:.3;text-align:center;line-height:1.35;margin-top:2px}
+  #proto{font-size:8.5px;opacity:.34;text-align:center;line-height:1.4;margin-top:3px;letter-spacing:.02em}
+#osm{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));z-index:7;font:10px/1.2 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.62);text-shadow:0 1px 2px rgba(0,0,0,.65);pointer-events:none;letter-spacing:.2px}
+#ft{position:fixed;left:8px;top:calc(26px + env(safe-area-inset-top));z-index:8;display:none;
+  font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;background:rgba(0,0,0,.46);
+  padding:6px 9px;border-radius:9px;letter-spacing:.2px;pointer-events:none;white-space:pre}
+#ftrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ftbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#e9eef7;
+  font:600 13px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px}
+#ftbtn.on{background:#2f7d4f;border-color:#3d9e64;color:#fff}
+</style></head><body>
+<div id="loadfail" style="display:none;position:fixed;inset:0;z-index:99;background:#0b1226;color:#f2e6c8;
+ font-family:system-ui,-apple-system,sans-serif;direction:rtl;display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center">
+  <div style="font-size:19px;line-height:1.6">اللعبة ما فتحتش.<br>اتأكد إن فيه نت، وبعدين حمّل الصفحة تاني.</div>
+  <button onclick="location.reload()" style="font:inherit;font-size:17px;padding:12px 26px;border-radius:12px;
+   border:1px solid rgba(240,200,120,.5);background:#16233a;color:#f2e6c8">جرّب تاني</button>
+  <div style="font-size:13px;opacity:.6">لو النت شغال، اقفل الصفحة وافتحها من الأول.</div>
+</div>
+<script>
+/* Safari evicts storage under pressure, and a cleared cache makes fetches fail. Show the message only
+   when the failure is real: three asset errors, or no hero car after 40 s, or the game never got ready.
+   One stray image error must not put a full-screen notice over a game that is running. */
+(function () {
+  var shown = false, errs = 0;
+  /* A notice that says the game is dead while it is loading fine is worse than no notice: he
+     would believe it and stop. So the check is live in both directions - nothing is shown if the
+     game is ready, and the notice goes away by itself if the game finishes after it appeared. */
+  function isReady() { return !!(window.__ready && window.__heroId); }
+  function fail() {
+    if (shown || isReady()) return;
+    shown = true;
+    var d = document.getElementById('loadfail');
+    if (d) d.style.display = 'flex';
+  }
+  setInterval(function () {
+    if (!shown || !isReady()) return;
+    shown = false;
+    var d = document.getElementById('loadfail');
+    if (d) d.style.display = 'none';
+  }, 2000);
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (!t) return;
+    if (t.tagName === 'SCRIPT' || t.tagName === 'LINK') { fail(); return; }
+    if (t.tagName === 'IMG') { errs++; if (errs >= 3) fail(); }
+  }, true);
+  setTimeout(function () { if (!window.__ready) fail(); }, 25000);
+  setTimeout(function () { if (!window.__heroId) fail(); }, 40000);
+  window.__loadFail = fail;
+})();</script>
+<canvas id="c"></canvas>
+  <button id="garbtn" title="الجراج">🏁<span class="lbl" data-i18n="garage">الجراج</span></button>
+  <button id="cambtn" title="الكاميرا">🎥</button>
+  <button id="radiobtn" title="راديو">📻</button>
+  <button id="fpsbtn" title="FPS">FPS</button>
+  <div id="fpsro">med --ms</div>
+  <div id="rotate"><div class="ico"></div><p>لف الموبايل بالعرض<br>اللعبة بتتلعب بالعرض</p></div>
+  <div id="garage">
+    <div id="garhead" data-i18n="chooseCar">اختار العربية</div>
+    <div id="garchips"></div>
+    <div id="gargrid"></div>
+    <button id="garstart">انطلق</button>
+  </div>
+  <div id="radio">
+    <button id="rclose">✕</button>
+    <h2>راديو الكورنيش</h2>
+    <div id="cassette"><div class="reel l"></div><div class="reel r"></div><div class="lab" id="caslab">—</div></div>
+    <div id="nowplaying">—</div>
+    <div id="rctl">
+      <button id="rprev">⏮</button><button id="rplay">▶</button><button id="rnext">⏭</button>
+    </div>
+    <input id="rvol" type="range" min="0" max="100" value="70">
+    <div id="rlist"></div>
+    <input id="rfile" type="file" accept="audio/*" multiple>
+    <div id="rmsg"></div>
+  </div>
+  
+<div id="hud"><div id="spd">0 <span data-i18n="kmh">كم/س</span></div></div>
+<div id="gauge">
+  <svg viewBox="0 0 200 200" width="100%" height="100%">
+    <defs>
+      <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff3cc"/><stop offset=".45" stop-color="#e8b04a"/><stop offset="1" stop-color="#8c6114"/>
+      </linearGradient>
+      <radialGradient id="face" cx="50%" cy="38%" r="70%">
+        <stop offset="0" stop-color="#16223c"/><stop offset=".72" stop-color="#0a1120"/><stop offset="1" stop-color="#05070c"/>
+      </radialGradient>
+      <linearGradient id="ndl" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#ffd479"/><stop offset="1" stop-color="#fff6d8"/>
+      </linearGradient>
+    </defs>
+    <circle cx="100" cy="100" r="94" fill="url(#face)" stroke="url(#gr)" stroke-width="6"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,236,190,.28)" stroke-width="1.5"/>
+    <g id="ticks" stroke="#9fb0cc" stroke-width="2"></g>
+    <g id="major" stroke="#f0c877" stroke-width="3.4"></g>
+    <path id="arc" d="" fill="none" stroke="url(#gr)" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+    <g id="needle"><path d="M100 24 L104 100 L96 100 Z" fill="url(#ndl)"/></g>
+    <circle cx="100" cy="100" r="9" fill="url(#gr)"/>
+    <circle cx="100" cy="100" r="4" fill="#0a1120"/>
+    <text id="gdig" x="100" y="150" text-anchor="middle" fill="#fff" font-size="34" font-weight="800"
+      style="font-variant-numeric:tabular-nums">0</text>
+    <text id="gunit" x="100" y="170" text-anchor="middle" fill="#9fb0cc" font-size="13" font-weight="700"
+      data-i18n="kmh">كم/س</text>
+  </svg>
+</div>
+<div class="pad" id="steer">
+  <div class="btn" id="b-right">▶</div>
+  <div class="btn" id="b-left">◀</div>
+</div>
+<div class="pad" id="pedals">
+  <div class="btn" id="b-gas" data-i18n="gas">بنزين</div>
+  <div class="btn" id="b-brake" data-i18n="brake">فرامل</div>
+  <div class="btn" id="b-rev" data-i18n="reverse">رجوع</div>
+</div>
+<div id="start">
+  <h1 data-i18n="gameTitle">كارت الكورنيش</h1>
+  <div id="pickhint" data-i18n="pickHint">١ اختار اللاعب · ٢ دوس يلا نبدأ</div>
+  <div id="cardsload" data-i18n="loadingRacers">تجهيز اللاعبين…</div>
+  <div id="cards"></div>
+  <div id="pickname"></div>
+  <input id="pname" type="text" maxlength="14" autocomplete="off" autocapitalize="words"
+    data-i18n-ph="playerName" placeholder="اسمك (اختياري)">
+  <div id="langbar"></div>
+  <button id="go" data-i18n="start" disabled aria-busy="true">يلا نبدأ</button>
+<script>
+/* The page now paints before the game script runs, so the button has to say it is not ready yet
+   rather than look idle and swallow the tap. It enables itself the moment the scene has drawn its
+   first frame. */
+(function () {
+  var go = document.getElementById('go');
+  if (!go) return;
+  var label = go.textContent;
+  go.setAttribute('data-ready-label', label);
+  var wait = (document.getElementById('cardsload') || {}).textContent || '…';
+  go.textContent = wait;
+  var t = setInterval(function () {
+    if (window.__sceneUp) {
+      clearInterval(t);
+      go.textContent = label;
+      go.disabled = false;
+      go.removeAttribute('aria-busy');
+      /* the only load number that matters is the one from his own phone: how long from opening
+         the page to a button he can press. It shows in the frame report. */
+      window.__ttPlayable = Math.round(performance.now());
+    }
+  }, 150);
+})();
+</script>
+  <div id="nonote" data-i18n="noAccount">مفيش تسجيل ولا حساب — العب على طول</div>
+  <button id="setbtn" data-i18n="settings">إعدادات</button>
+</div>
+<div id="ftrepbox">
+  <p id="ftrephint" data-i18n="ftReportHint">انسخ النص ده وابعته</p>
+  <textarea id="ftreptext" readonly spellcheck="false"></textarea>
+  <button id="ftrepclose" data-i18n="close">قفل</button>
+</div>
+<div id="diag"></div>
+<div id="settings"><div class="sheet">
+  <div class="row" id="langrow"><span data-i18n="language">اللغة</span><div id="langchips"></div></div>
+  <div class="row" id="ctrlrow"><span data-i18n="controls">طريقة التحكم</span><div id="ctrlchips"></div></div>
+  <div class="row" id="qualrow"><span>الجودة</span><div id="qualchips"></div></div>
+  <div id="perfline" style="width:100%;font:11px/1.4 ui-monospace,monospace;color:#8fa4c4;text-align:center;letter-spacing:.02em"></div>
+  <div class="row" id="ctrlnote" data-i18n="ctrlNote">الإمالة: امسك الموبايل أفقي شوية مايل، وهيطلب صلاحية الحركة مرة واحدة.</div>
+  <div class="row" id="ftrow"><span>مؤشر الإطارات</span><button id="ftbtn">إيقاف</button></div>
+  <div class="row" id="ftreprow"><span data-i18n="ftReport">تقرير الإطارات</span><button id="ftrep" data-i18n="ftReportBtn">اعرض</button></div>
+  <button id="setclose" data-i18n="close">قفل</button>
+<div id="photocredit"></div>
+  <div id="credit"></div>
+  <div id="proto"></div>
+</div></div>
+<script defer src="game.js?v=ed6c7100"></script>
+
+<script>
+(function () {
+  var R = window.__racers || [];
+  var P = window.__portraits || {};
+  var box = document.getElementById('cards');
+  if (!box || !R.length) return;
+  function hex(n) { return '#' + ('000000' + n.toString(16)).slice(-6); }
+  function pct(v, lo, hi) { var t = (v - lo) / (hi - lo); t = Math.max(0.06, Math.min(1, t)); return Math.round(t * 100); }
+  var ACTIVE = window.__activePowers || [];
+  function live(r) { return ACTIVE.indexOf(r.powerId) >= 0; }
+  /* the chosen racer is named in words under the cards: a lifted card alone did not tell him
+     what he had picked, or that picking was even a step */
+  var SEL = 0;
+  function showPick() {
+    var el = document.getElementById('pickname');
+    if (!el) return;
+    var T2 = window.__t || function (k) { return k; };
+    var r = R[SEL];
+    el.textContent = r ? (T2('chosenRacer') + ': ' + nm(r)) : '';
+  }
+  /* ---- one number, four bars ----
+     Every character starts at 100 and climbs to 300 through wins, missions and
+     matches. The four bars split that total in the character's own proportion, so
+     a speed character stays a speed character at 300. */
+  var PROG_KEY = 'kart.progress.v1';
+  var PROG = {};
+  try { PROG = JSON.parse(localStorage.getItem(PROG_KEY) || '{}') || {}; } catch (e) { PROG = {}; }
+  window.__progress = PROG;
+  window.__award = function (id, pts) {
+    PROG[id] = Math.min(200, Math.max(0, (PROG[id] || 0) + pts));
+    try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG)); } catch (e) {}
+    if (window.__renderCards) window.__renderCards();
+    return 100 + PROG[id];
+  };
+  function total(r) { return 100 + Math.min(200, Math.max(0, PROG[r.id] || 0)); }
+  function bars(r, tot) {
+    var b = r.stats || { sp: 25, ac: 25, ha: 25, pw: 25 };
+    var k = tot / 100;
+    return { sp: b.sp * k, ac: b.ac * k, ha: b.ha * k, pw: b.pw * k };
+  }
+  function row(label, value, p) {
+    return '<div class="st"><span>' + label + '</span><div class="tr"><i style="width:' + p + '%"></i></div><b>' + value + '</b></div>';
+  }
+  function nm(r) { var n = window.__NAMES[r.id]; var L = window.__lang ? window.__lang() : 'ar'; return (n && n[L]) || r.name; }
+  function draw() {
+  var ld = document.getElementById('cardsload');
+  if (ld) ld.style.display = 'none';
+  box.innerHTML = '';
+  R.forEach(function (r, i) {
+    var d = document.createElement('div');
+    var rating = total(r);
+    d.className = 'card' + (i === SEL ? ' on' : '') + (rating >= 200 ? ' top' : '');
+    var art = r.art && P[r.art] ? '<img src="' + P[r.art] + '" alt="">'
+      : '<div class="mono" style="--c:' + hex(r.color) + '">' + r.name.charAt(0) + '</div>';
+    d.innerHTML = '<div class="rt">' + rating + '</div>'
+      + '<div class="shot">' + art + '<div class="fade"></div></div>'
+      + '<div class="nm">' + nm(r) + '</div>'
+      + (function () {
+          var tot = total(r), b = bars(r, tot), T = window.__t ? window.__t : function (k) { return k; };
+          var sc = function (v) { return Math.round(Math.max(4, Math.min(100, (v / 120) * 100))); };
+          return '<div class="stats">'
+            + row(T('statSpeed'), Math.round(b.sp), sc(b.sp))
+            + row(T('statAccel'), Math.round(b.ac), sc(b.ac))
+            + row(T('statTurn'), Math.round(b.ha), sc(b.ha))
+            + row(T('statPower'), Math.round(b.pw), sc(b.pw))
+            + '</div>';
+        })();
+    d.addEventListener('click', function () {
+      var all = box.querySelectorAll('.card');
+      for (var k = 0; k < all.length; k++) all[k].classList.remove('on');
+      void d.offsetWidth;   /* restart the reveal animation on every pick */
+      d.classList.add('on');
+      SEL = i;
+      showPick();
+      if (window.__pick) window.__pick(i);
+    });
+    box.appendChild(d);
+  });
+  showPick();
+  }
+  window.__renderCards = draw;
+  draw();
+})();
+</script>
+
+<div id="osm" dir="ltr">© OpenStreetMap contributors</div>
+<div id="ft" dir="ltr">—</div>
+<script>
+/* FRAME COUNTER. The build box has no GPU, so any frame time measured there is not a phone number.
+   This puts the real number on the screen the parent actually holds: tap FPS and read it. med =
+   median frame time, p95 = the slow tail, JS = median time inside the game loop (update + submit),
+   then the draw and triangle counts underneath. */
+(function () {
+  var btn = document.getElementById('fpsbtn'), ro = document.getElementById('fpsro');
+  if (!btn || !ro) return;
+  var on = false;
+  btn.addEventListener('click', function () {
+    on = !on;
+    ro.style.display = on ? 'block' : 'none';
+    btn.classList.toggle('on', on);
+    try { localStorage.setItem('kart.fps', on ? '1' : '0'); } catch (e) {}
+  });
+  try { if (localStorage.getItem('kart.fps') === '1') btn.click(); } catch (e) {}
+  setInterval(function () {
+    if (!on || !window.__perf) return;
+    var p = window.__perf();
+    /* med is the number that is actually measured; FPS is derived from it and is only a convenience.
+       Below 1 fps print one decimal so a slow frame does not read as a broken counter (0 means
+       "the readout is dead", 0.1 means "this frame took ten seconds"). */
+    var fps = p.median ? (1000 / p.median) : 0;
+    var fpsTxt = !p.median ? '--' : fps >= 10 ? String(Math.round(fps)) : fps.toFixed(1);
+    var med = p.median ? Math.round(p.median) : '--';
+    ro.textContent = 'med ' + med + 'ms  p95 ' + (p.p95 ? Math.round(p.p95) : '--') + 'ms  (' + fpsTxt + ' fps)' +
+      '  JS ' + (p.updateMs ? Math.round(p.updateMs) : '--') +
+      'ms  ' + p.calls + ' calls  ' + Math.round(p.tris / 1000) + 'k tris  ' + p.px[0] + 'x' + p.px[1] + '@' + p.dpr;
+  }, 500);
+})();
+</script>
+</body></html>

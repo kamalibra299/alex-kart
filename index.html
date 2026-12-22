@@ -14,7 +14,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#0b1226;
     font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent}
-  #c{display:block;width:100vw;height:100vh;touch-action:none}
+  #c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
   #hud{position:fixed;top:-999px;left:-999px;color:#fff;
     font-size:13px;line-height:1.35;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;text-align:right}
   #spd{font-size:26px;font-weight:700;letter-spacing:.5px}
@@ -215,6 +215,14 @@
   #cambtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:66px;z-index:6;
     width:46px;height:46px;border-radius:50%;background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
     color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+  #fpsbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:174px;z-index:6;
+    padding:6px 12px;border-radius:20px;border:1px solid rgba(190,205,230,.35);
+    background:rgba(12,20,34,.55);color:#dfe8f5;font:600 12px/1 system-ui;letter-spacing:.4px}
+  #fpsbtn.on{background:#2f7d4f;border-color:#3d9e64;color:#fff}
+  #fpsro{position:fixed;top:calc(52px + env(safe-area-inset-top));left:10px;z-index:7;display:none;
+    color:#d6f2e0;background:rgba(8,14,24,.62);border:1px solid rgba(120,200,150,.25);
+    padding:5px 9px;border-radius:8px;font:600 12px/1.35 ui-monospace,Menlo,monospace;
+    white-space:nowrap;pointer-events:none}
   #radiobtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:6;
     width:46px;height:46px;border-radius:50%;background:rgba(12,20,34,.55);border:1px solid rgba(255,255,255,.35);
     color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
@@ -258,10 +266,52 @@
   font:600 13px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px}
 #ftbtn.on{background:#2f7d4f;border-color:#3d9e64;color:#fff}
 </style></head><body>
+<div id="loadfail" style="display:none;position:fixed;inset:0;z-index:99;background:#0b1226;color:#f2e6c8;
+ font-family:system-ui,-apple-system,sans-serif;direction:rtl;display:none;flex-direction:column;
+ align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center">
+  <div style="font-size:19px;line-height:1.6">اللعبة ما فتحتش.<br>اتأكد إن فيه نت، وبعدين حمّل الصفحة تاني.</div>
+  <button onclick="location.reload()" style="font:inherit;font-size:17px;padding:12px 26px;border-radius:12px;
+   border:1px solid rgba(240,200,120,.5);background:#16233a;color:#f2e6c8">جرّب تاني</button>
+  <div style="font-size:13px;opacity:.6">لو النت شغال، اقفل الصفحة وافتحها من الأول.</div>
+</div>
+<script>
+/* Safari evicts storage under pressure, and a cleared cache makes fetches fail. Show the message only
+   when the failure is real: three asset errors, or no hero car after 40 s, or the game never got ready.
+   One stray image error must not put a full-screen notice over a game that is running. */
+(function () {
+  var shown = false, errs = 0;
+  /* A notice that says the game is dead while it is loading fine is worse than no notice: he
+     would believe it and stop. So the check is live in both directions - nothing is shown if the
+     game is ready, and the notice goes away by itself if the game finishes after it appeared. */
+  function isReady() { return !!(window.__ready && window.__heroId); }
+  function fail() {
+    if (shown || isReady()) return;
+    shown = true;
+    var d = document.getElementById('loadfail');
+    if (d) d.style.display = 'flex';
+  }
+  setInterval(function () {
+    if (!shown || !isReady()) return;
+    shown = false;
+    var d = document.getElementById('loadfail');
+    if (d) d.style.display = 'none';
+  }, 2000);
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (!t) return;
+    if (t.tagName === 'SCRIPT' || t.tagName === 'LINK') { fail(); return; }
+    if (t.tagName === 'IMG') { errs++; if (errs >= 3) fail(); }
+  }, true);
+  setTimeout(function () { if (!window.__ready) fail(); }, 25000);
+  setTimeout(function () { if (!window.__heroId) fail(); }, 40000);
+  window.__loadFail = fail;
+})();</script>
 <canvas id="c"></canvas>
   <button id="garbtn" title="الجراج">🏁<span class="lbl" data-i18n="garage">الجراج</span></button>
   <button id="cambtn" title="الكاميرا">🎥</button>
   <button id="radiobtn" title="راديو">📻</button>
+  <button id="fpsbtn" title="FPS">FPS</button>
+  <div id="fpsro">med --ms</div>
   <div id="rotate"><div class="ico"></div><p>لف الموبايل بالعرض<br>اللعبة بتتلعب بالعرض</p></div>
   <div id="garage">
     <div id="garhead" data-i18n="chooseCar">اختار العربية</div>
@@ -376,7 +426,7 @@
   <div id="credit"></div>
   <div id="proto"></div>
 </div></div>
-<script defer src="game-k29.js?v=d21b369c"></script>
+<script defer src="game.js?v=ed6c7100"></script>
 
 <script>
 (function () {
@@ -465,4 +515,35 @@
 
 <div id="osm" dir="ltr">© OpenStreetMap contributors</div>
 <div id="ft" dir="ltr">—</div>
+<script>
+/* FRAME COUNTER. The build box has no GPU, so any frame time measured there is not a phone number.
+   This puts the real number on the screen the parent actually holds: tap FPS and read it. med =
+   median frame time, p95 = the slow tail, JS = median time inside the game loop (update + submit),
+   then the draw and triangle counts underneath. */
+(function () {
+  var btn = document.getElementById('fpsbtn'), ro = document.getElementById('fpsro');
+  if (!btn || !ro) return;
+  var on = false;
+  btn.addEventListener('click', function () {
+    on = !on;
+    ro.style.display = on ? 'block' : 'none';
+    btn.classList.toggle('on', on);
+    try { localStorage.setItem('kart.fps', on ? '1' : '0'); } catch (e) {}
+  });
+  try { if (localStorage.getItem('kart.fps') === '1') btn.click(); } catch (e) {}
+  setInterval(function () {
+    if (!on || !window.__perf) return;
+    var p = window.__perf();
+    /* med is the number that is actually measured; FPS is derived from it and is only a convenience.
+       Below 1 fps print one decimal so a slow frame does not read as a broken counter (0 means
+       "the readout is dead", 0.1 means "this frame took ten seconds"). */
+    var fps = p.median ? (1000 / p.median) : 0;
+    var fpsTxt = !p.median ? '--' : fps >= 10 ? String(Math.round(fps)) : fps.toFixed(1);
+    var med = p.median ? Math.round(p.median) : '--';
+    ro.textContent = 'med ' + med + 'ms  p95 ' + (p.p95 ? Math.round(p.p95) : '--') + 'ms  (' + fpsTxt + ' fps)' +
+      '  JS ' + (p.updateMs ? Math.round(p.updateMs) : '--') +
+      'ms  ' + p.calls + ' calls  ' + Math.round(p.tris / 1000) + 'k tris  ' + p.px[0] + 'x' + p.px[1] + '@' + p.dpr;
+  }, 500);
+})();
+</script>
 </body></html>
